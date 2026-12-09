@@ -13,10 +13,14 @@ jobs:
         with:
           gradle-version: '8.7'
       - name: Unzip source
-        run: unzip -o FloatTranslator.zip
+        run: |
+          f=$(for z in *.zip; do unzip -l "$z" 2>/dev/null | grep -q "FloatTranslator/settings.gradle.kts" && echo "$z"; done | head -1)
+          if [ -z "$f" ]; then echo "没找到源码包"; exit 1; fi
+          echo "使用源码包: $f"
+          unzip -o "$f"
       - name: Build
         working-directory: FloatTranslator
-        run: gradle assembleDebug
+        run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: FloatTranslator-apk
